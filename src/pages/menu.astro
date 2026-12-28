@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import spoon from '../assets/spoon.jpg';
+import Steam from '../components/Steam.astro';
+import Diet from '../components/Diet.astro';
+import Halal from '../components/Halal.astro';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Enquiry from '../components/Enquiry.astro';
+import { packages, buckets, bucketSides, feasts, feastItems, couples, coupleItems, delivery, onRequest, inr } from '../data/menu';
+---
+<Base title="Menu and prices | Mathuram Caterers, Chennai" description="Full Mathuram Caterers menu: chicken, mutton and mushroom biryani per head, bucket biryani for 4 to 8, couples biryani, and delivery charges in Chennai.">
+  <header class="top">
+    <Image src={spoon} alt="" widths={[900, 1600, 2000]} sizes="100vw" loading="eager" />
+    <div class="st"><Steam from={[[0.6, 0.72, 0.17]]} ratio={spoon.width / spoon.height} pos={[0.5, 1]} strength={1.4} embers /></div>
+    <div class="wrap">
+      <div class="seal"><Halal /></div>
+      <h1>The menu</h1>
+      <nav aria-label="Menu sections"><a href="#catering">Catering, per head</a><a href="#bucket">Buckets</a><a href="#feast">Family feasts</a><a href="#couples">For two</a><a href="#request">On request</a></nav>
+    </div>
+  </header>
+
+  <section class="section paper" id="catering">
+    <div class="wrap">
+      <h2>Catering, per head</h2>
+      <p class="lede soft">For 100 guests and above. Every plate is served on a banana leaf and finishes with a sweet beeda.</p>
+      <p class="needs">Allergy, Jain food, no egg or less spice? <a href="#enquire">Tell us in your enquiry</a> and we’ll confirm what we can do before you book.</p>
+      <div class="three">
+        {packages.map((p) => (
+          <article id={p.id}>
+            <h3>{p.name}</h3>
+            <p class="diet"><Diet veg={p.diet === 'Veg'} />{p.diet}</p>
+            <table class="table"><caption class="vh">{p.name} price per head</caption><tbody>{p.tiers.map((t) => <tr><td>{t.label}</td><td class="num">{inr(t.price)}</td></tr>)}</tbody></table>
+            <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+      <p class="note soft">Between two bands, or above 1,000 guests? Ask us and we’ll quote for your exact count.</p>
+    </div>
+  </section>
+
+  <section class="section dark" id="bucket">
+    <div class="wrap two">
+      <div>
+        <h2>Bucket biryani</h2>
+        <p class="lede soft">Chicken or mutton, with {bucketSides.join(', ').toLowerCase()} and the extras listed here.</p>
+        <p class="note soft">New Year 2027 prices, for pre-booked orders. Ask for the current price after the season.</p>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Bucket biryani prices"><table class="table">
+        <thead><tr><th scope="col">Serves</th><th scope="col" class="x">Chicken 65</th><th scope="col" class="x">Boiled eggs</th><th scope="col" class="x">Cool drinks</th><th scope="col">Chicken</th><th scope="col">Mutton</th></tr></thead>
+        <tbody>{buckets.map((b) => <tr><td>{b.serves}<small>{b.chicken65} pcs chicken 65, {b.eggs} eggs, {b.drinks} cool drinks</small></td><td class="x">{b.chicken65}</td><td class="x">{b.eggs}</td><td class="x">{b.drinks}</td><td class="num">{inr(b.chicken)}</td><td class="num">{inr(b.mutton)}</td></tr>)}</tbody>
+      </table></div>
+    </div>
+    <div class="wrap two" id="feast">
+      <div>
+        <h2>Family feast bucket</h2>
+        <p class="lede soft">The bigger spread, with {feastItems.slice(0, 4).join(', ').toLowerCase()} and more.</p>
+        <p class="note soft">Christmas and New Year prices, for pre-booked orders.</p>
+      </div>
+      <div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Family feast bucket prices"><table class="table">
+          <thead><tr><th scope="col">Serves</th><th scope="col" class="x">Tandoori chicken</th><th scope="col">Chicken</th><th scope="col">Mutton</th></tr></thead>
+          <tbody>{feasts.map((b) => <tr><td>{b.serves}<small>{b.tandoori} tandoori chicken</small></td><td class="x">{b.tandoori}</td><td class="num">{inr(b.chicken)}</td><td class="num">{inr(b.mutton)}</td></tr>)}</tbody>
+        </table></div>
+        <p class="incl"><strong>Comes with</strong> {feastItems.join(', ').toLowerCase()}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper" id="couples">
+    <div class="wrap two">
+      <div>
+        <h2>Biryani for two</h2>
+        <p class="lede soft">Each comes with {coupleItems.join(', ').toLowerCase()}.</p>
+        <p class="note soft">Christmas and New Year prices, for pre-booked orders.</p>
+      </div>
+      <table class="table"><tbody>{couples.map((c) => <tr><td class="dish">{c.name}</td><td class="num">{inr(c.price)}</td></tr>)}</tbody></table>
+    </div>
+  </section>
+
+  <section class="section dark" id="request">
+    <div class="wrap two">
+      <div>
+        <h2>Planned with you</h2>
+        <p class="lede soft">These are priced to your guest count and dishes. Tell us what you have in mind.</p>
+        <a class="btn btn-main" href="#enquire"><Icon name="whatsapp" />Ask for a quote</a>
+      </div>
+      <ul class="big">{onRequest.map((o) => <li>{o}</li>)}</ul>
+    </div>
+    <div class="wrap two del">
+      <h2>Home delivery</h2>
+      <table class="table"><tbody>{delivery.map((d) => <tr><td>{d.range}</td><td class="num">{inr(d.price)}</td></tr>)}</tbody></table>
+    </div>
+  </section>
+  <Enquiry />
+</Base>
+<style>
+  .top { position: relative; isolation: isolate; padding: clamp(6rem, 15vw, 13rem) var(--pad) clamp(2.5rem, 4vw, 4rem); overflow: hidden; }
+  .top :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .st { position: absolute; inset: 0; z-index: -1; }
+  .seal { position: absolute; top: 1.5rem; right: var(--pad); width: clamp(4.75rem, 9vw, 7rem); }
+  .top::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0f0c0af2, #0f0c0a66 60%, #0f0c0a33); }
+  .top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin-top: 1.5rem; }
+  .top nav a { padding-block: 0.6rem; } .top nav a:hover { color: var(--saffron); }
+  h2 { margin-bottom: 1rem; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5rem clamp(2rem, 5vw, 5rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  article { display: grid; grid-template-rows: auto auto 1fr auto; }
+  article table { align-self: start; }
+  .needs { margin-top: 1.25rem; padding: 1rem 1.25rem; max-width: 44rem; background: #fff; border: 1px solid var(--line); border-radius: 3px; }
+  .needs a { font-weight: 600; }
+  article { scroll-margin-top: 8rem; }
+  .diet { color: var(--muted); margin: 0.2rem 0 0.75rem; }
+  article ul { margin-top: 1.5rem; } article li { padding-block: 0.2rem; }
+  .note { font-size: 0.95rem; margin-top: 1rem; }
+  .three + .note { margin-top: 3rem; }
+  .two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 2rem clamp(2.5rem, 7vw, 7rem); align-items: start; }
+  .two[id] { scroll-margin-top: 7rem; }
+  .two + .two { margin-top: var(--gap); }
+  .incl { margin-top: 1.25rem; }
+  .scroll { overflow-x: auto; }
+  small { display: none; }
+  @media (max-width: 600px) { .x { display: none; } small { display: block; font-size: 0.95rem; line-height: 1.4; color: var(--ivory-2); max-width: 17ch; } }
+  .dish { font-family: var(--display); font-size: 1.4rem; }
+  .big li { font-family: var(--display); font-size: clamp(1.4rem, 2.4vw, 2.1rem); line-height: 1.2; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  .btn { margin-top: 1.75rem; }
+  @media (max-width: 900px) { .two, .three { grid-template-columns: minmax(0, 1fr); } }
+</style>

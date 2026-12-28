@@ -1,0 +1,146 @@
+---
+import Icon from './Icon.astro';
+import Diet from './Diet.astro';
+import { packages, inr } from '../data/menu';
+import { business as b, telHref, waHref } from '../data/business';
+// Infinity does not survive JSON, so open-ended tiers are sent as null.
+const data = packages.map((p) => ({ id: p.id, name: p.name, items: p.items, tiers: p.tiers.map((t) => ({ upTo: Number.isFinite(t.upTo) ? t.upTo : null, price: t.price })) }));
+const start = 300;
+const first = packages[0];
+const p0 = first.tiers.find((t) => start <= t.upTo)!.price;
+---
+<section class="est paper section" id="price" aria-labelledby="price-h">
+  <form class="wrap grid" data-menu={JSON.stringify(data)}>
+    <div>
+      <h2 id="price-h">Know the cost before you call</h2>
+      <p class="lede soft">Pick a menu, set your guest count, and see what the feast comes to.</p>
+      <fieldset>
+        <legend class="vh">Choose a menu</legend>
+        {packages.map((p, i) => (
+          <label><input type="radio" name="menu" value={p.id} checked={i === 0} /><span>{p.name}<small><Diet veg={p.diet === 'Veg'} />{p.diet}</small></span></label>
+        ))}
+      </fieldset>
+      <div class="guests">
+        <label for="count">Number of guests</label>
+        <input id="count" type="number" inputmode="numeric" min="100" max="1000" value={start} aria-describedby="count-msg" />
+        <input id="slide" type="range" min="100" max="1000" step="10" value={start} aria-label="Number of guests" />
+        <p class="ends soft"><span>100</span><span>1,000</span></p>
+        <div class="msg" id="count-msg" role="status">
+          <p id="few" hidden>Catering starts at 100 guests. For a small gathering, <a href="#buckets">see bucket biryani</a> or <a href={telHref}>call us</a> to ask.</p>
+          <p id="many" hidden>For more than 1,000 guests, <a href={telHref}>call {b.phoneDisplay}</a> and we’ll quote for your count.</p>
+        </div>
+      </div>
+    </div>
+    <div class="result">
+      <p class="total"><span id="total">{inr(p0 * start)}</span></p>
+      <p class="per" id="rate" aria-live="polite"><span id="per">{inr(p0)}</span> a head for <span id="n">{start}</span> guests</p>
+      <p class="per" id="ask" hidden>Enter 100 to 1,000 guests to see a price.</p>
+      <p class="inc">Every guest gets</p>
+      <ul id="items">{first.items.map((x) => <li>{x}</li>)}</ul>
+      <a class="btn btn-main" id="send" href={waHref('Hello Mathuram Caterers, I would like a catering quote.')}><Icon name="whatsapp" />Send this on WhatsApp</a>
+      <p class="note">This is an estimate from our per-head rates. We confirm the final price for your date and venue. Fewer than 100 guests? <a href="#buckets">See bucket biryani</a>. Mixing veg and non-veg? <a href="#enquire">Send us both counts</a>.</p>
+    </div>
+  </form>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.est form')!;
+  const menu: { id: string; name: string; items: string[]; tiers: { upTo: number | null; price: number }[] }[] = JSON.parse(form.dataset.menu!);
+  const $ = <T extends Element = HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const count = $<HTMLInputElement>('#count');
+  const slide = $<HTMLInputElement>('#slide');
+  const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
+  const ok = (n: number) => n >= 100 && n <= 1000;
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shown = 0, raf = 0;
+  function countTo(target: number) {
+    cancelAnimationFrame(raf);
+    const el = $('#total'), from = shown, t0 = performance.now();
+    if (calm) { shown = target; el.textContent = inr(target); return; }
+    const step = (now: number) => {
+      const p = Math.min(1, Math.max(0, now - t0) / 650), k = 1 - (1 - p) ** 4;
+      shown = Math.round(from + (target - from) * k);
+      el.textContent = inr(shown);
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  const picked = () => menu.find((x) => x.id === new FormData(form).get('menu'))!;
+
+  function render() {
+    const guests = Math.round(+count.value), m = picked(), priced = ok(guests);
+    $('#items').replaceChildren(...m.items.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+    $('#rate').hidden = !priced;
+    $('#ask').hidden = priced;
+    $('#send').classList.toggle('off', !priced);
+    if (priced) $('#few').hidden = $('#many').hidden = true;
+    // Never leave a price on screen that belongs to a different guest count.
+    if (!priced) { cancelAnimationFrame(raf); shown = 0; $('#total').textContent = '₹ –'; return; }
+    const price = m.tiers.find((t) => t.upTo === null || guests <= t.upTo)!.price;
+    slide.value = String(guests);
+    slide.style.setProperty('--fill', `${((guests - 100) / 900) * 100}%`);
+    countTo(price * guests);
+    $('#per').textContent = inr(price);
+    $('#n').textContent = guests.toLocaleString('en-IN');
+    const text = `Hello Mathuram Caterers, I would like a quote for ${m.name} for ${guests} guests. The website estimate is ${inr(price)} a head, ${inr(price * guests)} in total.\nEvent date: \nVenue: `;
+    const a = $<HTMLAnchorElement>('#send');
+    a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(text);
+  }
+  // The enquiry form listens for this, so nobody has to type their choices twice.
+  function update() {
+    render();
+    document.dispatchEvent(new CustomEvent('estimate', { detail: { menu: picked().name, guests: count.value } }));
+  }
+  slide.addEventListener('input', () => { count.value = slide.value; update(); });
+  count.addEventListener('input', update);
+  // Explain the limits once typing is finished, not on the first digit.
+  count.addEventListener('change', () => {
+    if (count.value) count.value = String(Math.round(+count.value));
+    const n = +count.value;
+    $('#few').hidden = !count.value || n >= 100;
+    $('#many').hidden = n <= 1000;
+    update();
+  });
+  form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'menu') update(); });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  render();
+  // Count up again the first time the total scrolls into view.
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); shown = 0; render(); } }, { threshold: 0.6 });
+  io.observe($('.total'));
+</script>
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(3rem, 7vw, 7rem); align-items: center; }
+  .lede { margin-top: 1.25rem; max-width: 34ch; }
+  fieldset { border: 0; padding: 0; margin-top: 2.75rem; min-width: 0; border-top: 1px solid var(--line); }
+  fieldset label { display: block; border-bottom: 1px solid var(--line); cursor: pointer; }
+  fieldset input { position: absolute; opacity: 0; }
+  fieldset span { display: flex; align-items: center; gap: 1rem; padding: 1.05rem 0; font-family: var(--display); font-size: min(1.5rem, 7vw); line-height: 1.2; transition: color 0.25s; }
+  fieldset span::before { content: ''; width: 1.15rem; height: 1.15rem; flex: none; border: 1px solid var(--muted); border-radius: 50%; transition: border 0.25s var(--ease); }
+  fieldset small { margin-left: auto; white-space: nowrap; font: 400 min(1rem, 5vw) var(--body); color: var(--muted); }
+  fieldset label:hover span { color: var(--saffron-deep); }
+  input:checked + span::before { border: 6px solid var(--saffron-deep); }
+  input:focus-visible + span { outline: 2px solid var(--saffron-deep); outline-offset: 2px; }
+  .guests { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 2.25rem; }
+  #count { width: 6.5rem; background: #fff; border: 1px solid #1d171440; border-radius: 2px; font-size: 1.35rem; font-weight: 550; padding: 0.5rem; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+  #count::-webkit-inner-spin-button { display: none; }
+  #slide { grid-column: 1 / -1; appearance: none; -webkit-appearance: none; width: 100%; height: 3rem; margin-top: 0.5rem; background: transparent; cursor: grab; --track: linear-gradient(90deg, var(--saffron-deep) var(--fill, 22%), #1d171430 var(--fill, 22%)); }
+  #slide::-webkit-slider-runnable-track { height: 3px; background: var(--track); }
+  #slide::-moz-range-track { height: 3px; background: var(--track); }
+  #slide::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11.5px; border-radius: 50%; background: var(--saffron-deep); border: 5px solid #fff; box-shadow: 0 2px 8px #1d171455; }
+  #slide::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--saffron-deep); border: 5px solid #fff; box-shadow: 0 2px 8px #1d171455; }
+  .ends { grid-column: 1 / -1; display: flex; justify-content: space-between; max-width: none; font-size: 0.95rem; margin-top: -0.5rem; }
+  .msg { grid-column: 1 / -1; } .msg p { margin-top: 1rem; } .msg a { font-weight: 600; }
+  #count { scroll-margin: 10rem 0 7rem; }
+  .off { visibility: hidden; }
+  .result { background: var(--night); color: var(--ivory); padding: clamp(1.75rem, 4vw, 3.75rem); border-radius: 3px; }
+  .total { font-weight: 300; font-size: min(clamp(3.1rem, 6.3vw, 5.5rem), 14vw); line-height: 1; letter-spacing: -0.04em; color: var(--saffron); font-variant-numeric: tabular-nums; }
+  .per { font-size: 1.2rem; margin-top: 0.75rem; }
+  .inc { margin-top: 2.5rem; color: var(--ivory-2); }
+  #items { columns: 2; column-gap: 2rem; margin: 0.5rem 0 2.25rem; }
+  #items :global(li) { padding: 0.55rem 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .result .btn { width: 100%; }
+  .note { font-size: 0.95rem; color: var(--ivory-2); margin-top: 1.25rem; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 420px) { .result .btn { padding-inline: 1rem; } }
+</style>

@@ -1,0 +1,150 @@
+---
+import '@fontsource/marcellus';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/anek-tamil';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Halal from '../components/Halal.astro';
+import Icon from '../components/Icon.astro';
+import { business as b, telHref, waHref } from '../data/business';
+const { title, description, home = false } = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const og = Astro.site ? new URL('/og.jpg', Astro.site).href : '/og.jpg';
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FoodEstablishment',
+  name: b.name,
+  description: 'Halal biryani and banana leaf catering for weddings, birthdays and corporate events in Chennai.',
+  telephone: `+91${b.phone}`,
+  servesCuisine: ['Biryani', 'South Indian'],
+  priceRange: '₹229–₹389 per head',
+  address: { '@type': 'PostalAddress', streetAddress: b.street, addressLocality: 'Maduravoyal, Chennai', addressRegion: 'Tamil Nadu', postalCode: '600095', addressCountry: 'IN' },
+  geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng },
+  areaServed: { '@type': 'City', name: 'Chennai' },
+  sameAs: [b.instagram],
+  ...(Astro.site ? { url: Astro.site.href } : {}),
+};
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0f0c0a" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('anim');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <a class="mark" href="/" aria-label="Mathuram Caterers, home"><Image src={logo} alt="" width={96} height={96} densities={[1, 2, 3]} loading="eager" /><span class="word"><b>Mathuram</b><span>Caterers</span></span></a>
+      <nav aria-label="Main">
+        <a href="/menu/" aria-current={home ? undefined : 'page'}>Menu</a>
+        <a href="/#price">Pricing</a>
+        <a href="/#occasions" class="wide">Occasions</a>
+        <a href="/#area" class="wide">Delivery</a>
+        <a href={telHref} class="call"><Icon name="phone" />{b.phoneDisplay}</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <div class="marks"><Image class="emblem" src={logo} alt="Mathuram Caterers logo" width={160} height={160} densities={[1, 2, 3]} /><Halal /></div>
+        <p class="ta" lang="ta">சுவை மட்டுமல்ல, அன்போடு சேர்த்து பரிமாறுதல்</p>
+        <div class="foot">
+          <address><strong>{b.name}</strong><br />{b.street}<br />{b.area}<br /><a href={b.mapUrl}>Open in Google Maps</a></address>
+          <ul>
+            <li><a href={telHref}>Call {b.phoneDisplay}</a></li>
+            <li><a href={waHref('Hello Mathuram Caterers, I would like to know more about your catering.')}>WhatsApp {b.whatsappDisplay}</a></li>
+          </ul>
+          <ul>
+            <li><a href={b.instagram}>Instagram</a></li>
+            <li><a href="/menu/">Full menu and prices</a></li>
+          </ul>
+        </div>
+        <p class="fine">Food photographs are for illustration.</p>
+      </div>
+    </footer>
+    <div class="bar"><a href={telHref}><Icon name="phone" />Call</a><a class="wa" href={waHref('Hello Mathuram Caterers, I would like a catering quote.')}><Icon name="whatsapp" />WhatsApp</a></div>
+    <script>
+      const root = document.documentElement;
+      if (root.classList.contains('anim')) {
+        const kinds: [string, string][] = [
+          ['.panels a, .vid, .band, .buckets > .reveal', 'photo'],
+          ['.cols li, .big li, .three li, .est fieldset label', 'left'],
+          ['main h2, .section > .wrap .lede, .cols h3, .three h3, tbody tr, .result, .guests, .needs, .enq form > *, .marks, .ta', ''],
+        ];
+        const io = new IntersectionObserver((es) => {
+          let n = 0;
+          for (const e of es) if (e.isIntersecting) {
+            (e.target as HTMLElement).style.setProperty('--d', `${Math.min(n++, 8) * 0.09}s`);
+            e.target.classList.add('seen'); io.unobserve(e.target);
+          }
+        }, { rootMargin: '0px 0px -12% 0px' });
+        for (const [sel, kind] of kinds) document.querySelectorAll(sel).forEach((el) => {
+          if (el.closest('.hero, .top')) return;
+          el.classList.add('rv'); if (kind) el.classList.add(kind);
+          io.observe(el);
+        });
+        // The last bits of a page can sit inside the 12% margin for ever, so show everything at the end.
+        addEventListener('scroll', () => { if (innerHeight + scrollY >= root.scrollHeight - 80) document.querySelectorAll('footer .rv').forEach((el) => el.classList.add('seen')); }, { passive: true });
+
+        const img = document.querySelector<HTMLImageElement>('.shot img');
+        const ready = img ? Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
+        ready.then(() => {
+          const go = () => { if (!document.hidden) { root.classList.add('go'); document.removeEventListener('visibilitychange', go); } };
+          document.addEventListener('visibilitychange', go); go();
+        });
+      }
+    </script>
+  </body>
+</html>
+<style>
+  .nav { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 1rem; height: 6.75rem; padding: 0 var(--pad); background: var(--night); }
+  .mark { display: flex; align-items: center; gap: 1rem; min-width: 0; overflow: hidden; text-decoration: none; }
+  .nav nav { flex: none; }
+  .mark :global(img) { width: 5.75rem; height: 5.75rem; }
+  .marks { display: flex; align-items: center; gap: 1.75rem; margin-bottom: 2.5rem; }
+  .marks :global(.halal) { width: 6.5rem; }
+  .emblem { width: 10rem; height: 10rem; }
+  .word { display: grid; justify-items: center; text-decoration: none; font-family: var(--display); line-height: 1; text-transform: uppercase; }
+  .word b { font-weight: 400; font-size: 1.5rem; letter-spacing: 0.06em; color: var(--saffron); }
+  .word span { font-size: 0.72rem; letter-spacing: 0.42em; margin: 0.35rem -0.42em 0 0; }
+  nav { display: flex; align-items: center; gap: clamp(1.25rem, 2.6vw, 2.5rem); }
+  nav a { text-decoration: none; padding-block: 0.7rem; white-space: nowrap; transition: color 0.25s; }
+  nav a:hover, nav a[aria-current] { color: var(--saffron); }
+  .call { display: inline-flex; gap: 0.55rem; align-items: center; font-weight: 600; }
+  .call :global(svg) { width: 1.05rem; height: 1.05rem; flex: none; color: var(--saffron); }
+  footer { padding: clamp(3.5rem, 6vw, 6rem) var(--pad) 2.5rem; border-top: 1px solid var(--line); }
+  .ta { font: 500 clamp(1.4rem, 2.8vw, 2.4rem)/1.4 'Anek Tamil Variable', sans-serif; color: var(--saffron); max-width: 24em; }
+  .foot { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; margin-top: 3rem; }
+  address { font-style: normal; }
+  li a, address a { display: inline-block; padding-block: 0.6rem; }
+  footer a { text-decoration-color: var(--line); } footer a:hover { color: var(--saffron); }
+  .fine { margin-top: 3.5rem; font-size: 0.95rem; color: var(--ivory-2); }
+  .bar { display: none; }
+  @media (max-width: 900px) { .wide { display: none; } }
+  @media (max-width: 700px) {
+    .foot { grid-template-columns: 1fr; gap: 1.75rem; }
+    .nav { height: 5rem; } .mark { gap: 0.65rem; } .mark :global(img) { width: min(4.25rem, 18vw); height: auto; flex: none; } .word b { font-size: 1.2rem; } .word span { font-size: 0.62rem; } nav { gap: 1rem; } .emblem { width: 9rem; height: 9rem; } .call { display: none; }
+    .bar { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; }
+    .bar a { display: flex; align-items: center; justify-content: center; gap: 0.55rem; min-width: 0; height: 4.25rem; font-size: min(1em, 5vw); font-weight: 600; text-decoration: none; background: var(--night-2); }
+    .bar .wa { background: var(--saffron); color: var(--night); }
+    .bar :global(svg) { width: 1.2rem; height: 1.2rem; }
+  }
+  @media (max-width: 370px) { .mark :global(img) { width: 3.25rem; height: 3.25rem; } .word b { font-size: 1rem; } .word span { font-size: 0.55rem; } }
+  @media (max-width: 21.25em) { .word { display: none; } }
+  @media (max-height: 520px) { .nav { height: 4.25rem; } .mark :global(img) { width: 3.6rem; height: 3.6rem; } }
+  @media print { nav, .bar { display: none; } }
+</style>

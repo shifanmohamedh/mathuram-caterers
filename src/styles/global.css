@@ -1,0 +1,79 @@
+:root {
+  --night: #0f0c0a;
+  --night-2: #1a1512;
+  --paper: #f5f3ee;
+  --ink: #1d1714;
+  --muted: #655a52;
+  --ivory: #f4ece0;
+  --ivory-2: #bcb0a2;
+  --saffron: #eda63a;
+  --saffron-deep: #9a5a05;
+  --line: color-mix(in oklab, currentColor 18%, transparent);
+  --display: 'Marcellus', 'Anek Tamil Variable', serif;
+  --body: 'Hanken Grotesk Variable', 'Anek Tamil Variable', system-ui, sans-serif;
+  --pad: clamp(1.25rem, 5vw, 5.5rem);
+  --gap: clamp(5rem, 9.5vw, 9rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--night); }
+body { font: 400 1.0625rem/1.6 var(--body); color: var(--ivory); background: var(--night); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--saffron); color: var(--night); }
+img, svg, video { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+ul { list-style: none; padding: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--saffron); outline-offset: 4px; border-radius: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 5.6vw, 5.25rem); line-height: 1.02; letter-spacing: -0.02em; }
+h2 { font-size: clamp(2.1rem, 4.2vw, 3.75rem); line-height: 1.08; letter-spacing: -0.015em; }
+h3 { font-size: clamp(1.45rem, 2vw, 1.85rem); line-height: 1.2; }
+p { max-width: 60ch; text-wrap: pretty; }
+.section { padding: var(--gap) var(--pad); }
+.wrap { max-width: 84rem; margin-inline: auto; }
+.paper { background: var(--paper); color: var(--ink); }
+.lede { font-size: clamp(1.1rem, 1.35vw, 1.25rem); line-height: 1.55; }
+.soft { color: var(--ivory-2); }
+.paper .soft { color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.35rem; padding: 0.7rem 1.75rem; border: 1px solid transparent; border-radius: 2px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+.btn svg { width: 1.2rem; height: 1.2rem; flex: none; }
+.btn-main { background: var(--saffron); color: var(--night); }
+.btn-main:hover { background: #ffc164; }
+.btn-line { border-color: color-mix(in oklab, currentColor 45%, transparent); }
+.btn-line:hover { background: var(--ivory); color: var(--night); }
+.paper .btn-line:hover { background: var(--ink); color: var(--paper); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 30; background: var(--saffron); color: var(--night); padding: 0.75rem 1rem; }
+.skip:focus { top: 1rem; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 1rem 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--line); font-weight: 400; }
+.table thead th { padding-top: 0; font-size: 0.95rem; opacity: 0.75; }
+.table :is(th, td):not(:first-child) { text-align: right; padding-left: 1rem; }
+.num { font-weight: 550; font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reveal { overflow: hidden; }
+/* `anim` is set on <html> only when JS runs and the visitor allows motion, so nothing is ever left hidden. */
+@media screen {
+  .anim .rv { opacity: 0; transform: translateY(3.5rem); }
+  .anim .rv.photo { transform: none; clip-path: inset(45% 0 0); overflow: hidden; }
+  .anim .rv.left { transform: translateX(-3rem); }
+  .anim .rv.seen { opacity: 1; transform: none; transition: opacity 0.9s ease-out var(--d, 0s), transform 1.1s var(--ease) var(--d, 0s); }
+  .anim .rv.photo.seen { clip-path: inset(0); transition: opacity 0.5s ease-out var(--d, 0s), clip-path 1.4s var(--ease) var(--d, 0s), flex-grow 0.9s var(--ease); }
+  .anim .rv.photo picture, .anim .rv.photo video { transform: scale(1.35); }
+  .anim .rv.photo.seen picture, .anim .rv.photo.seen video { transform: none; transition: transform 2.2s var(--ease) var(--d, 0s); }
+  .anim .reveal img { animation: breathe 16s ease-in-out infinite alternate; }
+}
+@keyframes breathe { to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 700px) { body { padding-bottom: 4.25rem; } }
+
+/* Keep everything on screen when a visitor doubles their text size on a phone. */
+@media (max-width: 700px) {
+  h1 { font-size: min(2.9rem, 14.5vw) !important; }
+  h2 { font-size: min(2.35rem, 11.5vw) !important; overflow-wrap: anywhere; }
+  .btn { max-width: 100%; min-width: 0; height: auto; min-height: 3.3rem; padding-inline: min(1.7rem, 5vw); white-space: normal; text-align: center; }
+  .table { font-size: min(1em, 5vw); }
+  .table th, .table td { white-space: normal; }
+}

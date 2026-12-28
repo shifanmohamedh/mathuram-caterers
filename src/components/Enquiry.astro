@@ -1,0 +1,105 @@
+---
+import Icon from './Icon.astro';
+import { business as b, telHref, waHref } from '../data/business';
+import { packages } from '../data/menu';
+const events = ['Wedding or reception', 'Engagement', 'Birthday', 'Housewarming', 'Baby shower or seemantham', 'Office or corporate event', 'Festival', 'Something else'];
+const menus = ['Not decided yet', ...packages.map((p) => p.name), 'Banana leaf meals', 'Buffet or live counter', 'Bucket biryani'];
+---
+<section class="enq paper section" id="enquire" aria-labelledby="enq-h">
+  <div class="wrap grid">
+    <div>
+      <h2 id="enq-h">Tell us the date. We’ll bring the feast.</h2>
+      <p class="lede soft">Fill this in and it opens WhatsApp with your details written out, ready to send.</p>
+      <div class="book">
+        <h3>How to book</h3>
+        <p>Speak to us directly, by phone or on WhatsApp. We’ll go over your menu, date and final price with you. Sending this form starts the chat; it doesn’t book your date yet.</p>
+        <p class="ways"><a href={telHref}>Call {b.phoneDisplay}</a><a href={waHref('Hello Mathuram Caterers, I would like to book catering.')}>WhatsApp {b.whatsappDisplay}</a></p>
+      </div>
+    </div>
+    <form data-wa={b.whatsapp}>
+      <div class="full"><label>Your name<input name="name" required autocomplete="name" aria-describedby="err-name" /></label><p class="err" id="err-name" hidden></p></div>
+      <label>Event<select name="event">{events.map((e) => <option>{e}</option>)}</select></label>
+      <div><label>Date<input name="date" type="date" required aria-describedby="err-date" /></label><p class="err" id="err-date" hidden></p></div>
+      <div><label>Guests<input name="guests" type="number" min="1" inputmode="numeric" required aria-describedby="err-guests" /></label><p class="err" id="err-guests" hidden></p></div>
+      <div><label>Area in Chennai<input name="area" required aria-describedby="err-area" /></label><p class="err" id="err-area" hidden></p></div>
+      <label class="full">Menu<select name="menu">{menus.map((m) => <option>{m}</option>)}</select></label>
+      <div class="full"><label><span>Vegetarian guests <i>(optional)</i></span><input name="veg" type="number" min="0" inputmode="numeric" aria-describedby="err-veg" /></label><p class="err" id="err-veg" hidden></p></div>
+      <label class="full"><span>Food needs or allergies <i>(optional)</i></span><textarea name="needs" rows="2" maxlength="300" aria-describedby="needs-h" placeholder="For example: nut allergy, no egg, Jain, less spicy"></textarea></label>
+      <p class="full hint" id="needs-h">For a serious allergy, please also call us before you order.</p>
+      <button class="btn btn-main full"><Icon name="whatsapp" />Open in WhatsApp</button>
+    </form>
+  </div>
+</section>
+<script>
+  const f = document.querySelector<HTMLFormElement>('.enq form')!;
+  const date = f.elements.namedItem('date') as HTMLInputElement;
+  const now = new Date();
+  date.min = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+
+  // Our own messages, shown beside the field, replace the browser's pop-ups.
+  f.noValidate = true;
+  const messages: Record<string, string> = {
+    name: 'Please enter your name.',
+    date: 'Please choose your event date.',
+    guests: 'Please enter how many guests you expect.',
+    area: 'Please enter the area, for example Porur.',
+    veg: 'Please enter a whole number, or leave this empty.',
+  };
+  const fields = Object.keys(messages).map((n) => f.elements.namedItem(n) as HTMLInputElement);
+  function check(el: HTMLInputElement) {
+    const bad = !el.validity.valid || (el.required && !el.value.trim());
+    const err = document.getElementById(`err-${el.name}`)!;
+    err.textContent = !bad ? '' : el.validity.rangeUnderflow && el === date ? 'That date has passed. Please choose today or later.' : messages[el.name];
+    err.hidden = !bad;
+    el.setAttribute('aria-invalid', String(bad));
+    return !bad;
+  }
+  // Once a field has shown an error, clear it as soon as it is put right.
+  for (const el of fields) el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') check(el); });
+
+  // Carry the price calculator's choices over, but never replace an answer typed here.
+  const guests = f.elements.namedItem('guests') as HTMLInputElement;
+  const menu = f.elements.namedItem('menu') as HTMLSelectElement;
+  const own = new Set<EventTarget>();
+  for (const el of [guests, menu]) el.addEventListener('input', () => own.add(el));
+  document.addEventListener('estimate', (e) => {
+    const d = (e as CustomEvent<{ menu: string; guests: string }>).detail;
+    if (!own.has(menu)) menu.value = d.menu;
+    if (!own.has(guests)) { guests.value = d.guests; if (guests.getAttribute('aria-invalid') === 'true') check(guests); }
+  });
+
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const wrong = fields.filter((el) => !check(el));
+    if (wrong.length) { wrong[0].focus(); return; }
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    const [y, m, day] = d.date.split('-');
+    const text = `Hello Mathuram Caterers, I would like a catering quote.\nName: ${d.name}\nEvent: ${d.event}\nDate: ${day}/${m}/${y}\nGuests: ${d.guests}\nArea: ${d.area}\nMenu: ${d.menu}` + (d.veg ? `\nVegetarian guests: ${d.veg}` : '') + (d.needs.trim() ? `\nFood needs or allergies: ${d.needs.trim()}` : '');
+    window.location.href = `https://wa.me/91${f.dataset.wa}?text=${encodeURIComponent(text)}`;
+  });
+</script>
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2.5rem, 7vw, 7rem); }
+  .lede { margin-top: 1.25rem; max-width: 38ch; }
+  .book { margin-top: 2.5rem; max-width: 42ch; } .book p { margin-top: 0.6rem; }
+  .ways { display: flex; flex-wrap: wrap; gap: 0 1.75rem; } .ways a { padding-block: 0.6rem; font-weight: 600; }
+  form { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1.75rem 2rem; }
+  .full { grid-column: 1 / -1; }
+  /* Keep a focused field clear of the sticky header. */
+  input, select, textarea { scroll-margin: 10rem 0 7rem; }
+  .err { margin-top: 0.4rem; font-size: 1rem; line-height: 1.4; color: #a3220f; }
+  input[aria-invalid='true'] { border-bottom-color: #a3220f; }
+  label { display: grid; gap: 0.25rem; min-width: 0; color: var(--muted); }
+  input, select { width: 100%; min-width: 0; height: 3.1rem; padding: 0; background: transparent; color: var(--ink); border: 0; border-bottom: 1px solid #1d171466; border-radius: 0; font-size: 1.15rem; font-weight: 500; transition: border-color 0.25s; }
+  input:hover, select:hover { border-color: var(--ink); }
+  input:focus-visible, select:focus-visible { outline: none; border-bottom: 2px solid var(--saffron-deep); }
+  select { appearance: none; padding-right: 1.75rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231d1714' stroke-width='1.500'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.25rem center / 0.75rem; }
+  i { font-style: normal; font-size: 0.95em; }
+  textarea { width: 100%; padding: 0.6rem 0; background: transparent; color: var(--ink); border: 0; border-bottom: 1px solid #1d171466; border-radius: 0; font: 500 1.15rem/1.5 var(--body); resize: vertical; }
+  textarea::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+  textarea:focus-visible { outline: none; border-bottom: 2px solid var(--saffron-deep); }
+  .hint { font-size: 1rem; color: var(--muted); margin-top: -1rem; }
+  .btn { margin-top: 0.75rem; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 420px) { form { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,9 @@
+---
+/** The veg / non-veg marks people in India already know from menus and packets. */
+const { veg } = Astro.props as { veg: boolean };
+---
+<svg class="mk" viewBox="0 0 16 16" aria-hidden="true">
+  <rect x="1" y="1" width="14" height="14" rx="1" fill="#fff" stroke={veg ? '#1b7a34' : '#8f2f14'} stroke-width="1.6" />
+  {veg ? <circle cx="8" cy="8" r="3.6" fill="#1b7a34" /> : <path d="M8 4l4 7.4H4z" fill="#8f2f14" />}
+</svg>
+<style>.mk { width: 1.05em; height: 1.05em; flex: none; display: inline-block; vertical-align: -0.15em; margin-right: 0.45em; }</style>

@@ -1,0 +1,19 @@
+{
+  "name": "mathuram-caterers",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/anek-tamil": "^6.0.0",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource/marcellus": "^6.0.0",
+    "astro": "^5.18.2",
+    "sharp": "^0.35.6"
+  }
+}

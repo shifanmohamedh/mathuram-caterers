@@ -1,0 +1,51 @@
+---
+import { business as b } from '../data/business';
+import { delivery, inr } from '../data/menu';
+// Rings are road distance; straight-line distance is roughly road distance / 1.3 in the city.
+const R = 1.3, KM = 17.5, C = 300;
+const at = (lat: number, lng: number) => [C + (lng - b.lng) * 108.4 * KM, C - (lat - b.lat) * 111 * KM];
+const places: [string, number, number, 'start' | 'end'][] = [
+  ['Mogappair', 13.0837, 80.175, 'end'], ['Koyambedu', 13.0694, 80.1948, 'start'], ['Porur', 13.0382, 80.1565, 'end'],
+  ['Anna Nagar', 13.085, 80.2101, 'start'], ['Ambattur', 13.1143, 80.1548, 'start'], ['T. Nagar', 13.0418, 80.2341, 'end'],
+  ['Avadi', 13.1147, 80.1018, 'end'], ['Poonamallee', 13.0473, 80.0945, 'start'], ['Perambur', 13.121, 80.2326, 'start'],
+  ['Velachery', 12.9815, 80.218, 'end'], ['Pallavaram', 12.9675, 80.1491, 'end'], ['Adyar', 13.0012, 80.2565, 'end'],
+  ['Red Hills', 13.1865, 80.1999, 'start'], ['Chromepet', 12.9516, 80.1462, 'start'],
+];
+const coast = [[13.235, 80.33], [13.16, 80.305], [13.115, 80.298], [13.05, 80.283], [13.0, 80.272], [12.949, 80.259], [12.89, 80.25]].map(([a, o]) => at(a, o).map((n) => n.toFixed(0)).join(' ')).join(' L');
+---
+<section class="area section" id="area" aria-labelledby="area-h">
+  <div class="wrap grid">
+    <div>
+      <h2 id="area-h">From our kitchen in Maduravoyal to all of Chennai</h2>
+      <p class="lede soft">We cater across Chennai and the areas around it, and deliver to homes up to 20 km away.</p>
+      <table class="table">
+        <caption class="vh">Home delivery charges by distance</caption>
+        <tbody>{delivery.map((d) => <tr><td>{d.range}</td><td class="num">{inr(d.price)}</td></tr>)}</tbody>
+      </table>
+      <p class="note soft">Distances on the map are approximate. Not sure if we reach you? Call and ask.</p>
+    </div>
+    <svg viewBox="0 0 600 600" role="img" aria-label="Map of delivery distances from Maduravoyal, with rings at 5, 10, 15 and 20 kilometres">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#eda63a" stop-opacity=".34" /><stop offset="1" stop-color="#eda63a" stop-opacity=".03" /></radialGradient>
+      </defs>
+      <circle cx={C} cy={C} r={(20 / R) * KM} fill="url(#glow)" />
+      {[20, 15, 10, 5].map((k) => <g><circle cx={C} cy={C} r={(k / R) * KM} fill="none" stroke="#eda63a" stroke-opacity=".45" /><text class="km" x={C} y={C + (k / R) * KM - 8} text-anchor="middle">{k} km</text></g>)}
+      <path d={`M${coast}`} fill="none" stroke="#f4ece0" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round" />
+      {places.map(([n, la, lo, side]) => { const [x, y] = at(la, lo); return <g class={['Porur', 'Mogappair', 'Anna Nagar', 'Pallavaram', 'Adyar'].includes(n) ? 'minor' : undefined}><circle cx={x} cy={y} r="3.500" fill="#f4ece0" /><text x={x + (side === 'start' ? 10 : -10)} y={y + 5} text-anchor={side}>{n}</text></g>; })}
+      {[0, 1, 2].map((i) => <circle class="pulse" cx={C} cy={C} r={(20 / R) * KM} fill="none" stroke="#eda63a" stroke-width="2" style={`animation-delay:${i * -2}s`} />)}
+      <circle cx={C} cy={C} r="8" fill="#eda63a" />
+    </svg>
+  </div>
+</section>
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: center; }
+  .lede { margin-top: 1.25rem; } table { margin-top: 2.25rem; }
+  .note { margin-top: 1.25rem; font-size: 0.95rem; }
+  svg { width: 100%; height: auto; }
+  text { font: 500 16px var(--body); fill: var(--ivory); }
+  .pulse { opacity: 0; transform-origin: 300px 300px; animation: pulse 6s linear infinite; }
+  @keyframes pulse { from { transform: scale(0.03); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+  .km { font-size: 13px; fill: var(--saffron); }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { text { font-size: 23px; } .km { font-size: 19px; } .minor { display: none; } }
+</style>

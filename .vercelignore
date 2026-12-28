@@ -1,0 +1,8 @@
+.idea
+.codesight
+.playwright-mcp
+.astro
+dist
+node_modules
+README.md
+.env*
