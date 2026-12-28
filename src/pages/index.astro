@@ -3,14 +3,13 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Estimator from '../components/Estimator.astro';
-import Steam from '../components/Steam.astro';
+import Pot from '../components/Pot.astro';
 import Diet from '../components/Diet.astro';
 import Halal from '../components/Halal.astro';
 import Area from '../components/Area.astro';
 import Enquiry from '../components/Enquiry.astro';
-import spoon from '../assets/spoon.jpg';
-import chicken from '../assets/chicken.jpg';
 import mutton from '../assets/mutton.jpg';
+import chicken from '../assets/chicken.jpg';
 import veg from '../assets/veg.jpg';
 import buffet from '../assets/buffet.jpg';
 import bowl from '../assets/bowl.jpg';
@@ -26,7 +25,7 @@ const lines: Record<string, string> = {
 ---
 <Base home title="Mathuram Caterers | Biryani and wedding catering in Chennai" description="Halal Bhai Veetu biryani and banana leaf catering for weddings, birthdays and office events across Chennai. Per-head menus from ₹229. Call 84388 05488.">
   <section class="hero">
-    <div class="shot"><Picture src={spoon} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[800, 1400, 2000]} sizes="(max-width: 700px) 130vw, 75vw" alt="A spoonful of hot biryani lifted from a full bowl" loading="eager" fetchpriority="high" /><Steam from={[[0.6, 0.72, 0.17], [0.53, 0.42, 0.07]]} ratio={spoon.width / spoon.height} pos={[0.5, 0.6]} embers /></div>
+    <Pot />
     <div class="copy">
       <h1>{'Biryani your guests will remember'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h1>
       <p class="lede">Halal Bhai Veetu biryani, served on the banana leaf at weddings, birthdays and office events across Chennai.</p>
@@ -45,7 +44,6 @@ const lines: Record<string, string> = {
       {packages.map((p) => (
         <a href={`/menu/#${p.id}`}>
           <Picture src={pics[p.id as keyof typeof pics]} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[500, 900, 1200]} sizes="(max-width: 900px) 100vw, 45vw" alt="" />
-          {p.id === 'mutton' && <Steam from={[[0.5, 0.3, 0.28]]} ratio={mutton.width / mutton.height} pos={[0.5, 0.78]} strength={1.4} />}
           <div><p class="kind"><Diet veg={p.diet === 'Veg'} />{p.diet}</p><h3>{p.name}</h3><p>{lines[p.id]}</p><p class="num">{p.tiers.length > 1 ? 'From ' : ''}{inr(from(p.id))} a head</p></div>
         </a>
       ))}
@@ -99,32 +97,27 @@ const lines: Record<string, string> = {
 </script>
 <style>
   .hero { position: relative; isolation: isolate; display: grid; grid-template-rows: 1fr auto; min-height: min(calc(100svh - 6.75rem), 58rem); padding: 0 var(--pad); overflow: hidden; }
-  .shot { position: absolute; inset: 0 0 0 auto; width: 68%; z-index: -1; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 22%); mask: linear-gradient(90deg, transparent, #000 22%); }
-  .shot::after { content: ''; position: absolute; inset: auto 0 -2px; height: 20%; background: linear-gradient(transparent, #0f0c0ae0); }
-  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; animation: lights 3s ease-out both, drift 11s ease-in-out 3s infinite alternate; }
-  .shot :global(picture) { display: block; height: 100%; }
-  @keyframes lights { from { transform: scale(1.3); filter: brightness(0.05) saturate(0.5); } }
-  @keyframes drift { to { transform: scale(1.09) translateY(-2%); } }
   .copy { align-self: center; max-width: 34rem; padding-block: 3rem; }
   .w { display: inline-block; overflow: hidden; padding-bottom: 0.18em; margin-bottom: -0.18em; vertical-align: top; }
   .w > span { display: inline-block; animation: word 1.2s var(--ease) calc(0.25s + var(--i) * 0.11s) both; }
-  @keyframes word { from { transform: translateY(110%) rotate(5deg); } }
+  @keyframes word { from { transform: translateY(135%) rotate(5deg); } }
   .copy > :nth-child(2) { animation: rise 1.1s var(--ease) 0.8s both; } .copy > :nth-child(3) { animation: rise 1.1s var(--ease) 0.95s both; }
   @keyframes rise { from { transform: translateY(1.75rem); opacity: 0; } }
-  .copy .lede { margin-top: 1.5rem; max-width: 33rem; }
+  .copy .lede { margin-top: 1.5rem; max-width: min(33rem, 37vw); }
   .cta { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 2.25rem; }
   .panels .kind { font-size: 1rem; margin: 0 0 0.35rem; }
   .facts a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
   .seal { position: absolute; top: 2rem; right: var(--pad); width: 7.5rem; animation: rise 1.1s var(--ease) 1.1s both; }
-  /* Hold the opening on its first frame until the photo has arrived and the tab is in view. */
-  :global(.anim:not(.go)) .shot :global(img), :global(.anim:not(.go)) .w > span, :global(.anim:not(.go)) .copy > *, :global(.anim:not(.go)) .seal { animation-play-state: paused; }
-  .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.4rem; border-top: 1px solid #f4ece033; }
+  .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.4rem; border-top: 1px solid #f4ece033; animation: rise 1.1s var(--ease) 0.7s both; }
+  /* Hold the words back until the pot has opened. */
+  :global(.anim:not(.go)) .w > span, :global(.anim:not(.go)) .copy > *, :global(.anim:not(.go)) .seal, :global(.anim:not(.go)) .facts { animation-play-state: paused; }
 
   .dishes h2 { max-width: 84rem; box-sizing: content-box; margin-inline: auto; padding-bottom: clamp(2.5rem, 4vw, 4rem); max-width: 17em; margin-left: 0; }
   .panels { display: flex; height: clamp(30rem, 48vw, 44rem); gap: 4px; }
   .panels a { position: relative; flex: 1; min-width: 0; overflow: hidden; text-decoration: none; transition: flex-grow 0.9s var(--ease); }
   .panels :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; transition: transform 1.4s var(--ease); }
   .panels :global(picture) { display: block; height: 100%; }
+  .panels a:nth-child(2) :global(img) { object-position: 30% 0; }
   .panels a::after { content: ''; position: absolute; inset: 25% 0 -2px; background: linear-gradient(transparent, #0f0c0af2 82%); }
   .panels div { position: absolute; z-index: 1; inset: auto 0 0; padding: clamp(1.5rem, 2.6vw, 2.75rem); }
   .panels h3 { font-size: clamp(1.7rem, 2.7vw, 2.6rem); }
@@ -150,8 +143,8 @@ const lines: Record<string, string> = {
   .btext .lede { margin-top: 1.25rem; } .btext table { margin-top: 2.25rem; }
   .note { font-size: 0.95rem; margin: 1rem 0 2rem; }
 
-  @media (min-width: 701px) and (max-width: 1100px) { .copy { max-width: 46vw; } }
-  @media (max-height: 520px) and (min-width: 701px) { .copy { padding-block: 1.25rem; } .copy h1 { font-size: 2.4rem; } .copy .lede { font-size: 1rem; margin-top: 0.75rem; } .cta { margin-top: 1.25rem; } }
+  @media (min-width: 701px) and (max-width: 1100px) { .copy { max-width: 41vw; } .copy h1 { font-size: 5.2vw; } }
+  @media (max-height: 520px) and (min-width: 701px) { .copy { padding-block: 1.25rem; } .seal { top: 1rem; width: 4.75rem; } .copy h1 { font-size: 2.3rem; } .copy .lede { font-size: 1rem; margin-top: 0.75rem; } .cta { margin-top: 1.25rem; } }
   @media (max-width: 900px) {
     .panels { flex-direction: column; height: auto; } .panels a { flex: none; height: 27rem; }
     .lgrid, .cols, .buckets { grid-template-columns: minmax(0, 1fr); }
@@ -159,9 +152,7 @@ const lines: Record<string, string> = {
   }
   @media (max-width: 700px) {
     .hero { min-height: calc(100svh - 9.25rem); }
-    .shot { inset: 0 0 auto; width: 100%; height: 56%; -webkit-mask: linear-gradient(#000 60%, transparent 96%); mask: linear-gradient(#000 60%, transparent 96%); }
-    .shot::after { height: 60%; background: linear-gradient(transparent, #0f0c0ab3 45%, var(--night) 92%); }
-    .copy { align-self: end; padding: 17rem 0 1.75rem; }
+    .copy { align-self: end; padding: 17rem 0 1.75rem; } .copy .lede { max-width: 33rem; }
     .cta .btn { flex: 1; padding-inline: 1rem; }
     .seal { top: 1.25rem; width: 5.25rem; }
     .facts { display: grid; grid-template-columns: 1fr 1fr; font-size: 1rem; }

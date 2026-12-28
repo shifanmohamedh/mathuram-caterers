@@ -100,12 +100,8 @@ const ld = {
         // The last bits of a page can sit inside the 12% margin for ever, so show everything at the end.
         addEventListener('scroll', () => { if (innerHeight + scrollY >= root.scrollHeight - 80) document.querySelectorAll('footer .rv').forEach((el) => el.classList.add('seen')); }, { passive: true });
 
-        const img = document.querySelector<HTMLImageElement>('.shot img');
-        const ready = img ? Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
-        ready.then(() => {
-          const go = () => { if (!document.hidden) { root.classList.add('go'); document.removeEventListener('visibilitychange', go); } };
-          document.addEventListener('visibilitychange', go); go();
-        });
+        // The home page waits for the pot to open (Pot.astro).
+        if (!document.querySelector('.pot')) root.classList.add('go');
       }
     </script>
   </body>

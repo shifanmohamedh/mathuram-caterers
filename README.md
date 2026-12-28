@@ -17,3 +17,7 @@ The New Year and Christmas prices are seasonal. Update `buckets`, `feasts` and `
 ## Draft mode
 
 `vercel.json` tells search engines not to list the site. Delete the `X-Robots-Tag` header there at the real launch.
+
+## Opening scene
+
+`src/components/Pot.astro` plays when the home page is opened or refreshed. It is skipped when coming from another page of the site, on a tap or scroll, and for visitors who prefer less motion. The lid (`src/assets/lid.png`) is sized to the pot in `pot.jpg`, so replace both together.
